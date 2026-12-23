@@ -26,4 +26,4 @@ torchrun --nproc_per_node=1 main.py \
     --dataset $dataset \
     --task $task \
     --output-dir $output_dir \
-    --exec-mode calculate --thinking True
+    --exec-mode calculate
