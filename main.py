@@ -1,14 +1,17 @@
 # Copyright 2025 Xiaomi Corporation.
 import argparse
 import os
-import torch
-import torch.distributed as dist
-from slm_eval.models import get_model
-from slm_eval.datasets import get_dataset
-from slm_eval.evaluator import get_evaluator
 
 
-def main():
+def parse_thinking(value):
+    if value.lower() in ("true", "1"):
+        return True
+    if value.lower() in ("false", "0"):
+        return False
+    raise argparse.ArgumentTypeError("expected True, False, 1 or 0")
+
+
+def parse_args(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True, help="Name of the model.")
     parser.add_argument("--model-type", help="Model type (base or instruct).", default='base')
@@ -18,13 +21,23 @@ def main():
     parser.add_argument("--split", help="Dataset split to evaluate on (e.g., test).")
     parser.add_argument("--task", required=True, help="Specific task identifier.")
     parser.add_argument("--n-few-shots", type=int, default=0, help="Number of few-shot examples to use (only for base model).")
-    parser.add_argument("--thinking", default=False, help="Whether to use thinking in audio understanding tasks.")
+    parser.add_argument("--thinking", type=parse_thinking, default=False,
+                        help="Use thinking in audio understanding tasks (True/False or 1/0).")
     parser.add_argument("--output-dir", type=str, required=True, help="Directory to save evaluation results.")
     parser.add_argument("--sample-rate", type=int, default=24000, help="Sample rate for resampling the dataset (Optional).")
     parser.add_argument("--exec-mode", type=str, default="infer", choices=["infer", "calculate"],
                         help="Execution mode: 'infer' only, 'calculate' metrics only.")
     parser.add_argument("--distribute", action="store_true", help="Enable distributed evaluation.")
-    args = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def main():
+    args = parse_args()
+    import torch
+    import torch.distributed as dist
+    from slm_eval.models import get_model
+    from slm_eval.datasets import get_dataset
+    from slm_eval.evaluator import get_evaluator
     
     rank = 0
     world_size = 1
