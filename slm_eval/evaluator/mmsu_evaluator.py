@@ -60,27 +60,21 @@ class MMSUEvaluator:
             total_count += 1
 
             response = record.get('response', '')
-            if self.thinking:
-                if '</think>' in response:
-                    response = response.split('</think>', 1)[-1]
-            try:
-                predict = response.strip().replace('\n', '')
-            except:
-                print('Error prediction!')
+            if not isinstance(response, str):
                 continue
-
-            if predict != 'None' and predict:
-                if predict[0] == 'A' or predict[0] == 'B' or predict[0] == 'C' or predict[0] == 'D':
-                    model_predict = predict[0]
-                elif len(predict) > 1:
-                    if predict[-2] == 'A' or predict[-2] == 'B' or predict[-2] == 'C' or predict[-2] == 'D':
-                        model_predict = predict[-2]
-                    else:
-                        print(f'Wrong format response: {predict}')
-                        continue
-                else:
-                    print(f'Wrong format response: {predict}')
-                    continue
+            if self.thinking:
+                response = response.split('</think>', 1)[-1]
+            predict = response.strip().replace('\n', '')
+            # Missing answers count towards the total but have no choice to score.
+            if not predict or predict == 'None':
+                continue
+            if predict[0] in 'ABCD':
+                model_predict = predict[0]
+            elif len(predict) > 1 and predict[-2] in 'ABCD':
+                model_predict = predict[-2]
+            else:
+                print(f'Wrong format response: {predict}')
+                continue
             
             answer_gt = record.get('answer_gt', '')
             choices = {
