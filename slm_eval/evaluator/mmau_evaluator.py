@@ -308,23 +308,22 @@ class MMAUEvaluator:
         task_score = [0.0, 0.0, 0.0]
         task_number = [0, 0, 0]
         
-        for i in range(len(all_predictions)):
-            item = all_predictions[i]
+        for item in all_predictions:
+            response = item['response'] or ''
             if self.thinking:
-                if '</think>' in item['response']:
-                    response = item['response'].split('</think>', 1)[-1].lstrip()
-                else:
-                    response = item['response'].lstrip()
-            else:
-                response = item['response'].lstrip()
-            response = extract_answer(response)['answer']
-            all_predictions[i]['score'] = self.string_match(item['answer'], response, item['choices'])
-            task_score[task_map[item['task']]] += self.string_match(item['answer'], response, item['choices'])
-            task_number[task_map[item['task']]] += 1
-        
-        total_score = sum(task_score) / sum(task_number)
-        for i in range(len(task_score)):
-            task_score[i] = task_score[i] / task_number[i]
+                response = response.split('</think>', 1)[-1]
+            answer = extract_answer(response.lstrip())['answer']
+            item['score'] = self.string_match(item['answer'], answer, item['choices'])
+            index = task_map[item['task']]
+            task_score[index] += item['score']
+            task_number[index] += 1
+
+        # A partial run may have no predictions for one or more tasks.
+        total = sum(task_number)
+        total_score = sum(task_score) / total if total else 0.0
+        for i, count in enumerate(task_number):
+            if count:
+                task_score[i] /= count
 
         return all_predictions, task_score, total_score
     
