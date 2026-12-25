@@ -42,24 +42,25 @@ def extract_answer(text: str, *, split_on_commas: bool = False) -> Dict[str, Lis
     cleaned = text
     candidates: List[str] = []
 
-    for pat in MARKERS:
-        for m in pat.finditer(cleaned):
-            tail = _normalize(m.group(1))
-            if tail:
-                candidates.append(tail)
-            else:
-                after = cleaned[m.end():]
-                mb = BOLD.search(after)
-                if mb:
-                    b = _normalize(mb.group(1))
-                    if b:
-                        candidates.append(b)
-                        continue
-                for line in after.splitlines():
-                    ln = _normalize(line)
-                    if ln:
-                        candidates.append(ln)
-                        break
+    # Use the last answer in the response, regardless of the marker style.
+    matches = (match for pattern in MARKERS for match in pattern.finditer(cleaned))
+    for m in sorted(matches, key=lambda match: match.start()):
+        tail = _normalize(m.group(1))
+        if tail:
+            candidates.append(tail)
+        else:
+            after = cleaned[m.end():]
+            mb = BOLD.search(after)
+            if mb:
+                b = _normalize(mb.group(1))
+                if b:
+                    candidates.append(b)
+                    continue
+            for line in after.splitlines():
+                ln = _normalize(line)
+                if ln:
+                    candidates.append(ln)
+                    break
 
     if not candidates:
         for mb in BOLD.finditer(cleaned):
