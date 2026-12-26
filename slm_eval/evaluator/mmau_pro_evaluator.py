@@ -105,12 +105,12 @@ def extract_scores_from_evaluation(evaluation_text):
         match = re.search(pattern, evaluation_text, re.IGNORECASE)
         if match:
             scores[criterion] = float(match.group(1))
-        else:
-            # Fallback: assign neutral score if not found
+        elif criterion != 'overall':
+            # Use a neutral fallback only for missing individual criteria.
             scores[criterion] = 3.0
-    
-    # Calculate overall if not found
-    if 'overall' not in scores or scores['overall'] == 3.0:
+
+    # A reported overall score of 3 is a valid rating.
+    if 'overall' not in scores:
         criteria_scores = [scores.get(k, 3.0) for k in ['correctness', 'relevance', 'completeness', 'clarity']]
         scores['overall'] = np.mean(criteria_scores)
     
