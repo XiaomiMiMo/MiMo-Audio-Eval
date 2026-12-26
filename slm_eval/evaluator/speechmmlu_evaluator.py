@@ -239,7 +239,7 @@ class SpeechMMLUEvaluator:
     def get_answer_from_output_text(self, outputs):
         if self.dataset.lang == "en":
             outputs = outputs.lower()
-            match = re.search(r"option\s*([abcd])", outputs)
+            match = re.search(r"\boption\s*([abcd])\b", outputs)
         else:
             outputs = outputs.replace(" ", "").lower()
             match = re.search(r"选项\s*([abcd])", outputs)
