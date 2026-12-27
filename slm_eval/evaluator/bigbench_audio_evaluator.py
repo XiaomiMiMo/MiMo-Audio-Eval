@@ -65,8 +65,10 @@ class BigBenchAudioEvaluator:
                 response = completion.choices[0].message.content.strip()
                 result_data = json.loads(response)
                 score = result_data["result"]
+                if type(score) not in (int, float) or not 0 <= score <= 1:
+                    raise ValueError("Expected a numeric judge result in [0, 1]")
                 return score
-            except:
+            except Exception:
                 print(f"Retrying ... {attempt + 1}/{max_retries}")
                 
         return 0.0
