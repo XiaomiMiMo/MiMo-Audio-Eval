@@ -22,6 +22,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 import onnxruntime
@@ -51,7 +52,8 @@ def save_file_async(
 ):
     """Save audio asynchronously."""
     try:
-        os.makedirs(os.path.dirname(info['wav']), exist_ok=True)
+        output = Path(info['wav'])
+        output.parent.mkdir(parents=True, exist_ok=True)
         if wav is not None:
             wav = wav.cpu()
             torchaudio.save(info['wav'], wav, 24000)
@@ -63,7 +65,7 @@ def save_file_async(
         info['timing_stats'] = timing_stats
         info['prompt_speech_tokens'] = prompt_speech_tokens
         info['generated_speech_tokens'] = generated_speech_tokens
-        with open(f"{info['wav'].replace('.wav', '.json')}", "w") as f:
+        with output.with_suffix(".json").open("w", encoding="utf-8") as f:
             json.dump(info, f, ensure_ascii=False, indent=4)
         return duration
     except Exception as e:
